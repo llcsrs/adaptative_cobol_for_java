@@ -1,0 +1,49 @@
+Projeto de Modernização da API REST
+A modernização dos arquivos COBOL legados para uma API REST em Java 17 com Spring Boot e Gradle 9.1.0 foi concluída com sucesso.
+
+O que foi implementado
+Containerização WAR para Tomcat
+O projeto foi configurado com o plugin war no 
+build.gradle
+ e a dependência do Tomcat fornecida no tempo de execução (providedRuntime). A classe 
+ServletInitializer
+ foi criada para que o Spring Boot inicie corretamente ao ser hospedado num servidor Apache Tomcat clássico.
+
+Endpoints REST (
+AccountController
+)
+Criamos 3 endpoints REST baseados no comportamento do seu programa COBOL (
+data.cob
+ e 
+operations.cob
+):
+
+`GET /api/account/balance`: Retorna o saldo atual (inicializado num valor de demonstração igual ao legível de 1000.00).
+`POST /api/account/credit`: Adiciona fundos à conta (equivalente ao CREDIT).
+`POST /api/account/debit`: Remove fundos da conta (equivalente ao DEBIT), garantindo que a conta não fique negativa.
+Gradle 9.1.0 e Java 17
+O 
+build.gradle
+ foi ajustado para usar a toolchain do Java 17 juntamente com o Spring Boot 3.2.4 (versão perfeitamente compatível com a linguagem). O arquivo de propriedades de wrapper em 
+gradle/wrapper/gradle-wrapper.properties
+ foi ajustado para a versão de distribuição 9.1.0.
+
+Como Executar e Testar Localmente
+Construir o .war: Na raiz do projeto, execute o comando:
+
+bash
+gradle build
+(Caso você utilize o wrapper criado contendo o executável, pode rodar ./gradlew build).
+
+O arquivo empacotado estará disponível em build/libs/modernize-legacy-cobol-app-0.0.1-SNAPSHOT.war. Este arquivo .war está pronto para ser jogado na pasta webapps do seu servidor Apache Tomcat.
+
+Testar os Endpoints via requisição REST: Com a aplicação iniciada (via Tomcat, ou localmente via gradle bootRun), você pode fazer requisições:
+
+Ver Saldo:
+
+bash
+curl -X GET http://localhost:8080/api/account/balance
+Creditar:
+
+bash
+curl -X POST http://localhost:8080/api/account/credit -H "Content-Type: application/json" -d "{\"amount\": 500.00}"
